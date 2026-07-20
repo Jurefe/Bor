@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Randomizer: Role & Simbol Poker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #1a1a2e;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            background-color: #16213e;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 500px;
+        }
+        h2 {
+            text-align: center;
+            margin-top: 0;
+            color: #e94560;
+        }
+        .input-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            background: #0f3460;
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+        .input-group label {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .input-group input {
+            width: 70px;
+            padding: 8px;
+            border: none;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #e94560;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #d1304b;
+        }
+        #hasil-container {
+            margin-top: 25px;
+        }
+        .card {
+            background: #ffffff;
+            color: #333;
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .role {
+            padding: 5px 10px;
+            border-radius: 4px;
+            color: white;
+        }
+        .Innocent { background-color: #27ae60; }
+        .Impostor { background-color: #c0392b; }
+        .Leader { background-color: #2980b9; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Acak Peran & Simbol</h2>
+        
+        <div class="input-group">
+            <label>Jumlah Innocent:</label>
+            <input type="number" id="jmlInnocent" min="0" value="4">
+        </div>
+        <div class="input-group">
+            <label>Jumlah Impostor:</label>
+            <input type="number" id="jmlImpostor" min="0" value="1">
+        </div>
+        <div class="input-group">
+            <label>Jumlah Leader:</label>
+            <input type="number" id="jmlLeader" min="0" value="1">
+        </div>
+
+        <button onclick="acakSemua()">ACAK SEKARANG</button>
+
+        <div id="hasil-container"></div>
+    </div>
+
+    <script>
+        // Array untuk simbol poker
+        const simbolPoker = [
+            { nama: 'Love', ikon: '♥️', warna: '#e74c3c' },
+            { nama: 'Cangkul', ikon: '♠️', warna: '#2c3e50' },
+            { nama: 'Layangan', ikon: '♦️', warna: '#e74c3c' },
+            { nama: 'Keriting', ikon: '♣️', warna: '#2c3e50' }
+        ];
+
+        function acakSemua() {
+            // Mengambil nilai dari indikator
+            const innocent = parseInt(document.getElementById('jmlInnocent').value) || 0;
+            const impostor = parseInt(document.getElementById('jmlImpostor').value) || 0;
+            const leader = parseInt(document.getElementById('jmlLeader').value) || 0;
+
+            // Membuat kolam peran (Role Pool)
+            let roles = [];
+            for(let i = 0; i < innocent; i++) roles.push('Innocent');
+            for(let i = 0; i < impostor; i++) roles.push('Impostor');
+            for(let i = 0; i < leader; i++) roles.push('Leader');
+
+            const totalPemain = roles.length;
+            if(totalPemain === 0) {
+                alert("Silakan masukkan minimal 1 peran!");
+                return;
+            }
+
+            // Algoritma Fisher-Yates untuk mengacak array peran secara total
+            for (let i = roles.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [roles[i], roles[j]] = [roles[j], roles[i]];
+            }
+
+            // Merender hasil ke layar
+            const hasilContainer = document.getElementById('hasil-container');
+            hasilContainer.innerHTML = '';
+
+            roles.forEach((role, index) => {
+                // Memilih simbol acak untuk pemain ini
+                const simbolAcak = simbolPoker[Math.floor(Math.random() * simbolPoker.length)];
+
+                // Membuat elemen kartu
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                card.innerHTML = `
+                    <span>Pemain ${index + 1}</span>
+                    <span style="color: ${simbolAcak.warna}; font-size: 18px;">
+                        ${simbolAcak.ikon} ${simbolAcak.nama}
+                    </span>
+                    <span class="role ${role}">${role}</span>
+                `;
+                
+                hasilContainer.appendChild(card);
+            });
+        }
+    </script>
+
+</body>
+</html>
